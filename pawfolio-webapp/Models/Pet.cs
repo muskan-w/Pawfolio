@@ -14,6 +14,8 @@ namespace pawfolio_webapp.Models
         // Link the pet specifically to the user who created it
         public string? UserId { get; set; }
 
+        public ICollection<VetPetRelationship> VetPetRelationships { get; set; } = new List<VetPetRelationship>();
+
         [Required(ErrorMessage = "Please enter the pet's name.")]
         public string Name { get; set; } 
 
