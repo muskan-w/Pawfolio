@@ -357,6 +357,49 @@ namespace pawfolio_webapp.Data.Migrations
                     b.ToTable("VetInfos");
                 });
 
+            modelBuilder.Entity("pawfolio_webapp.Models.VetPetRelationship", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AccessLevel")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("RelationshipSince")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("RelationshipType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("VetId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VetId");
+
+                    b.HasIndex("PetId", "VetId")
+                        .IsUnique();
+
+                    b.ToTable("VetPetRelationships");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -419,9 +462,35 @@ namespace pawfolio_webapp.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("pawfolio_webapp.Models.VetPetRelationship", b =>
+                {
+                    b.HasOne("pawfolio_webapp.Models.Pet", "Pet")
+                        .WithMany("VetPetRelationships")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("pawfolio_webapp.Models.User", "Vet")
+                        .WithMany("VetPetRelationships")
+                        .HasForeignKey("VetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+
+                    b.Navigation("Vet");
+                });
+
+            modelBuilder.Entity("pawfolio_webapp.Models.Pet", b =>
+                {
+                    b.Navigation("VetPetRelationships");
+                });
+
             modelBuilder.Entity("pawfolio_webapp.Models.User", b =>
                 {
                     b.Navigation("VetInfo");
+
+                    b.Navigation("VetPetRelationships");
                 });
 #pragma warning restore 612, 618
         }

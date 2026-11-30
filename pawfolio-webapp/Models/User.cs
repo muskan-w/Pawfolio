@@ -18,5 +18,7 @@ namespace pawfolio_webapp.Models
         public string Role { get; set; } = string.Empty;
 
         public VetInfo? VetInfo { get; set; }
+
+        public ICollection<VetPetRelationship> VetPetRelationships { get; set; } = new List<VetPetRelationship>();
     }
 }
