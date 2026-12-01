@@ -199,14 +199,14 @@ namespace pawfolio_webapp.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("Food")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Gender")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("ImageContentType")
-                        .HasColumnType("nvarchar(max)");
-
-                    b.Property<string>("Food")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<byte[]>("ImageData")
@@ -229,7 +229,10 @@ namespace pawfolio_webapp.Data.Migrations
                     b.Property<string>("Vaccination")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<string>("Weight")
+                    b.Property<double?>("Weight")
+                        .HasColumnType("float");
+
+                    b.Property<string>("WeightUnit")
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
