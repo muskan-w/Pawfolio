@@ -10,6 +10,7 @@ namespace pawfolio_webapp.Data
         public DbSet<Models.Pet> Pets { get; set; }
         public DbSet<pawfolio_webapp.Models.FileModel> Files => Set<FileModel>();
         public DbSet<VetInfo> VetInfos => Set<VetInfo>();
+        public DbSet<VetPetRelationship> VetPetRelationships => Set<VetPetRelationship>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -20,6 +21,37 @@ namespace pawfolio_webapp.Data
                 .WithOne(user => user.VetInfo)
                 .HasForeignKey<VetInfo>(vetInfo => vetInfo.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<VetPetRelationship>()
+                .HasOne(relationship => relationship.Pet)
+                .WithMany(pet => pet.VetPetRelationships)
+                .HasForeignKey(relationship => relationship.PetId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<VetPetRelationship>()
+                .HasOne(relationship => relationship.Vet)
+                .WithMany(user => user.VetPetRelationships)
+                .HasForeignKey(relationship => relationship.VetId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<VetPetRelationship>()
+                .HasIndex(relationship => new { relationship.PetId, relationship.VetId })
+                .IsUnique();
+
+            modelBuilder.Entity<VetPetRelationship>()
+                .Property(relationship => relationship.Status)
+                .HasConversion<string>()
+                .HasMaxLength(20);
+
+            modelBuilder.Entity<VetPetRelationship>()
+                .Property(relationship => relationship.RelationshipType)
+                .HasConversion<string>()
+                .HasMaxLength(50);
+
+            modelBuilder.Entity<VetPetRelationship>()
+                .Property(relationship => relationship.AccessLevel)
+                .HasConversion<string>()
+                .HasMaxLength(20);
         }
     }
 }
