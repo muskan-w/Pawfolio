@@ -6,6 +6,12 @@ using System.Linq; // for sorting queries (LINQ)
 using System.Text;
 using Microsoft.AspNetCore.Authorization; // Restrict access to logged in users
 
+
+//TO DO
+//Add .docx and .pdf file download options for pet profile
+//Add ability to download pet profile with image included
+//Add ability to download pet profile with vet information included
+
 namespace pawfolio_webapp.Controllers
 {
     [Authorize] // Restrict access to logged in users
@@ -108,7 +114,8 @@ namespace pawfolio_webapp.Controllers
             switch (section)
             {
                 case "weight":
-                    pet.Weight = careInfo;
+                    pet.Weight = double.TryParse(careInfo, out var weight) ? weight : null;
+                    pet.WeightUnit = careInfo;
                     break;
                 case "food":
                     pet.Food = careInfo;
@@ -143,7 +150,7 @@ namespace pawfolio_webapp.Controllers
                 $"Breed: {pet.Breed}",
                 $"Age: {pet.Age}",
                 $"Gender: {pet.Gender}",
-                $"Weight: {pet.Weight ?? "Not provided"}",
+                $"Weight: {pet.Weight?.ToString("F1") ?? "Not provided"} {pet.WeightUnit ?? ""}",
                 $"Food: {pet.Food ?? "Not provided"}",
                 $"Medication: {pet.Medication ?? "Not provided"}",
                 $"Vaccination: {pet.Vaccination ?? "Not provided"}");

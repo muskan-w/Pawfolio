@@ -7,6 +7,7 @@
         : Url.Content("~/images/care.jpg");
 }
 
+
 <div class="pets-page pet-profile-page">
     <div class="pets-header">
         <div class="pets-heading">
@@ -59,11 +60,15 @@
 
         <section class="profile-card">
             <h2>Weight</h2>
-            <p class="care-info-value">@(Model.Weight ?? "No weight information added yet.")</p>
+            <p class="care-info-value">@(Model.Weight.HasValue ? Model.Weight.Value.ToString("F1") + " " + (Model.WeightUnit ?? "") : "No weight information added yet.") </p>
             <form asp-action="SaveCareInfo" asp-route-id="@Model.Id" method="post" class="care-info-form">
                 <input type="hidden" name="section" value="weight" />
-                <label for="weight" class="form-label">Weight and units</label>
-                <input id="weight" name="value" type="text" class="form-control" maxlength="1000" value="@Model.Weight" placeholder="e.g. 12 kg" />
+                <label for="weight" class="form-label">Weight</label>
+                <input id="weight" name="value" type="number" class="form-control" maxlength="1000" value="@Model.Weight" placeholder="e.g. 12" />
+                <select id="weight-unit" name="unit" asp-for="WeightUnit">
+                    <asp-items ="kg" @(Html.GetEnumSelectList<Pet.WeightUnitSelection>().FirstOrDefault(x => x.Value == Model.WeightUnit)?.Selected ?? false ? "selected" : "")>kg</asp-items>
+                    <asp-items> ="lbs" @(Html.GetEnumSelectList<Pet.WeightUnitSelection>().FirstOrDefault(x => x.Value == Model.WeightUnit)?.Selected ?? false ? "selected" : "")>lbs</asp-items>
+                </select>
                 <button type="submit" class="pawfolio-btn">Save Weight</button>
             </form>
         </section>

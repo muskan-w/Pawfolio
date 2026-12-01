@@ -4,6 +4,8 @@
     ViewData["Title"] = "My Pets";
 }
 
+@* display uploaded profile picture if available, otherwise display default image *@
+
 <div class="pets-page">
 
     <!-- Page heading -->
@@ -26,11 +28,14 @@
             @foreach (var item in Model)
             {
                 <div class="pet-card">
-
-                    <div class="pet-icon">
-                        <img src="~/images/care.jpg" alt="Logo"/>
-                    </div>
-
+                    @if (item.ImageData != null && item.ImageData.Length > 0 && !string.IsNullOrEmpty(item.ImageContentType))
+                    {
+                        <img src="data:@item.ImageContentType;base64,@Convert.ToBase64String(item.ImageData)" alt="Photo of @item.Name" class="pet-photo" />
+                    }
+                    else
+                    {
+                        <img src="~/images/care.jpg" alt="Default pet photo" class="pet-photo" />
+                    }
                     <div class="pet-info">
                         <h2>@item.Name</h2>
 

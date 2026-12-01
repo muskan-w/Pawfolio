@@ -36,13 +36,43 @@ namespace pawfolio_webapp.Models
 
         public string? ImageContentType { get; set; }
 
-        public string? Weight { get; set; }
+        public double? Weight { get; set; }
+
+        public string? WeightUnit { get; set; }
 
         public string? Food { get; set; }
 
         public string? Medication { get; set; }
 
         public string? Vaccination { get; set; }
+
+        //enmums for weight unit, gender, and species
+        public enum WeightUnitSelection
+        {
+            kg,
+            lbs
+        }
+        public enum GenderSelection
+        {
+            Female,
+            Male
+        }
+        public enum SpeciesSelection
+        {
+            Dog,
+            Cat,
+            Bird,
+            Reptile,
+            Other
+        }
+
+        public enum FixedStatusSelection
+        {
+            Fixed,
+            NotFixed
+        }
+
+
 
         // Constructor for the Pet class to initialize properties
         public Pet()
