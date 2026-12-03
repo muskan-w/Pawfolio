@@ -1,0 +1,58 @@
+@model pawfolio_webapp.Models.VetPetRelationship
+
+@{
+    var veterinaryProfessionals = ViewData["VeterinaryProfessionals"] as List<pawfolio_webapp.Models.VeterinaryOption> ?? new();
+    ViewData["Title"] = $"Add Veterinary Professional to {Model.Pet?.Name}";
+}
+
+<div class="pets-page">
+    <div class="pets-header">
+        <div class="pets-heading">
+            <a asp-action="Profile" asp-route-id="@Model.PetId" class="profile-back-link">&larr; @Model.Pet?.Name's Profile</a>
+            <h1>Add Veterinary Professional</h1>
+            <p>Connect an approved veterinary professional to @Model.Pet?.Name.</p>
+        </div>
+    </div>
+
+    <section class="profile-card">
+        <form asp-action="AddVeterinary" asp-route-id="@Model.PetId" method="post"
+              onsubmit="return confirm('Add this veterinary professional to your pet?');">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            <div class="mb-3">
+                <label asp-for="VetId" class="form-label">Veterinary professional</label>
+                <select asp-for="VetId" class="form-select">
+                    <option value="">Select a veterinary professional</option>
+                @foreach (var veterinaryProfessional in veterinaryProfessionals)
+                    {
+                        <option value="@veterinaryProfessional.Id">
+                            @veterinaryProfessional.DisplayName - @veterinaryProfessional.ClinicName
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="VetId" class="text-danger"></span>
+                @if (veterinaryProfessionals.Count == 0)
+                {
+                    <div class="form-text">There are no approved veterinary professionals available yet.</div>
+                }
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RelationshipType" class="form-label">Relationship type</label>
+                <select asp-for="RelationshipType" asp-items="Html.GetEnumSelectList<pawfolio_webapp.Models.RelationshipType>()" class="form-select"></select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AccessLevel" class="form-label">Access level</label>
+                <select asp-for="AccessLevel" asp-items="Html.GetEnumSelectList<pawfolio_webapp.Models.AccessLevel>()" class="form-select"></select>
+            </div>
+
+            <button type="submit" class="pawfolio-btn">Add Veterinary</button>
+            <a asp-action="Profile" asp-route-id="@Model.PetId" class="btn btn-link">Cancel</a>
+        </form>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

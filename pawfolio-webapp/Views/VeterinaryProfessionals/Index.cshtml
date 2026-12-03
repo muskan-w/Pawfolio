@@ -1,5 +1,49 @@
-﻿@{
+﻿@model List<pawfolio_webapp.Models.VetPetRelationship>
+
+@{
     ViewData["Title"] = "Veterinary Professional Page";
 }
 
-<h1>Veterinary Professional Page</h1>
+<div class="pets-page">
+    <div class="pets-header">
+        <div class="pets-heading">
+            <h1>Veterinary Professional Dashboard</h1>
+            <p>Pets that have granted you access are listed below.</p>
+        </div>
+    </div>
+
+    <section class="profile-card">
+        @if (Model.Count == 0)
+        {
+            <p>No pets have granted you access yet.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Pet</th>
+                            <th>Species</th>
+                            <th>Breed</th>
+                            <th>Relationship</th>
+                            <th>Access</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    @foreach (var relationship in Model)
+                    {
+                        <tr>
+                            <td>@relationship.Pet.Name</td>
+                            <td>@relationship.Pet.Species</td>
+                            <td>@relationship.Pet.Breed</td>
+                            <td>@relationship.RelationshipType</td>
+                            <td>@relationship.AccessLevel</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
