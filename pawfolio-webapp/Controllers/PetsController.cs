@@ -5,6 +5,7 @@ using pawfolio_webapp.Models;
 using System.Linq; // for sorting queries (LINQ)
 using System.Text;
 using Microsoft.AspNetCore.Authorization; // Restrict access to logged in users
+using Microsoft.EntityFrameworkCore;
 
 namespace pawfolio_webapp.Controllers
 {
@@ -38,8 +39,104 @@ namespace pawfolio_webapp.Controllers
         [HttpGet]
         public IActionResult Profile(int id)
         {
-            var pet = FindOwnedPet(id);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var pet = _context.Pets
+                .Include(currentPet => currentPet.VetPetRelationships)
+                    .ThenInclude(relationship => relationship.Vet)
+                .FirstOrDefault(currentPet => currentPet.Id == id && currentPet.UserId == userId);
             return pet == null ? NotFound() : View(pet);
+        }
+
+        [HttpGet]
+        public IActionResult AddVeterinary(int id)
+        {
+            var pet = FindOwnedPet(id);
+            if (pet == null)
+            {
+                return NotFound();
+            }
+
+            ViewData["VeterinaryProfessionals"] = GetApprovedVeterinaryProfessionals();
+            return View(new VetPetRelationship
+            {
+                PetId = pet.Id,
+                Pet = pet
+            });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> AddVeterinary(int id, VetPetRelationship model)
+        {
+            var pet = FindOwnedPet(id);
+            if (pet == null)
+            {
+                return NotFound();
+            }
+
+            model.PetId = pet.Id;
+            model.Pet = pet;
+
+            if (!Enum.IsDefined(model.RelationshipType) || !Enum.IsDefined(model.AccessLevel))
+            {
+                ModelState.AddModelError(string.Empty, "Select valid relationship settings.");
+            }
+            var vet = await ApprovedVeterinaryProfessionalsQuery()
+                .FirstOrDefaultAsync(user => user.Id == model.VetId);
+
+            if (vet == null)
+            {
+                ModelState.AddModelError(nameof(model.VetId), "Select an approved veterinary professional.");
+            }
+            else if (await _context.VetPetRelationships.AnyAsync(relationship =>
+                relationship.PetId == pet.Id && relationship.VetId == vet.Id))
+            {
+                ModelState.AddModelError(nameof(model.VetId), "This veterinary professional is already connected to the pet.");
+            }
+
+            if (!ModelState.IsValid)
+            {
+                ViewData["VeterinaryProfessionals"] = GetApprovedVeterinaryProfessionals();
+                return View(model);
+            }
+
+            _context.VetPetRelationships.Add(new VetPetRelationship
+            {
+                PetId = pet.Id,
+                VetId = vet!.Id,
+                RelationshipType = model.RelationshipType,
+                AccessLevel = model.AccessLevel,
+                Status = Status.Active
+            });
+
+            await _context.SaveChangesAsync();
+            TempData["ProfileMessage"] = $"{vet.FirstName} {vet.LastName} was added as a veterinary professional.";
+            return RedirectToAction(nameof(Profile), new { id = pet.Id });
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> RevokeVeterinaryAccess(int id, int relationshipId)
+        {
+            var pet = FindOwnedPet(id);
+            if (pet == null)
+            {
+                return NotFound();
+            }
+
+            var relationship = await _context.VetPetRelationships
+                .FirstOrDefaultAsync(currentRelationship =>
+                    currentRelationship.Id == relationshipId && currentRelationship.PetId == pet.Id);
+
+            if (relationship == null)
+            {
+                return NotFound();
+            }
+
+            relationship.Status = Status.Revoked;
+            await _context.SaveChangesAsync();
+            TempData["ProfileMessage"] = "Veterinary access was revoked.";
+            return RedirectToAction(nameof(Profile), new { id = pet.Id });
         }
 
         [HttpPost]
@@ -164,6 +261,31 @@ namespace pawfolio_webapp.Controllers
             return string.IsNullOrEmpty(userId)
                 ? null
                 : _context.Pets.FirstOrDefault(pet => pet.Id == id && pet.UserId == userId);
+        }
+
+        private IQueryable<User> ApprovedVeterinaryProfessionalsQuery()
+        {
+            return _context.Users
+                .Where(user => _context.UserRoles.Any(userRole =>
+                    userRole.UserId == user.Id &&
+                    _context.Roles.Any(role =>
+                        role.Id == userRole.RoleId &&
+                        role.Name == "VeterinaryProfessional")))
+                .Where(user => user.VetInfo != null && user.VetInfo.ApprovalStatus == "Approved");
+        }
+
+        private List<VeterinaryOption> GetApprovedVeterinaryProfessionals()
+        {
+            return ApprovedVeterinaryProfessionalsQuery()
+                .OrderBy(user => user.LastName)
+                .ThenBy(user => user.FirstName)
+                .Select(user => new VeterinaryOption
+                {
+                    Id = user.Id,
+                    DisplayName = user.FirstName + " " + user.LastName,
+                    ClinicName = user.VetInfo!.ClinicName
+                })
+                .ToList();
         }
 
         private static string? GetImageContentType(byte[] data)
