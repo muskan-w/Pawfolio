@@ -84,12 +84,20 @@ namespace pawfolio_webapp.Controllers
             var vet = await ApprovedVeterinaryProfessionalsQuery()
                 .FirstOrDefaultAsync(user => user.Id == model.VetId);
 
+            var existingRelationship = vet == null
+                ? null
+                : await _context.VetPetRelationships
+                    .Where(relationship =>
+                        relationship.PetId == pet.Id &&
+                        relationship.VetId == vet.Id)
+                    .OrderBy(relationship => relationship.Status == Status.Revoked)
+                    .FirstOrDefaultAsync();
+
             if (vet == null)
             {
                 ModelState.AddModelError(nameof(model.VetId), "Select an approved veterinary professional.");
             }
-            else if (await _context.VetPetRelationships.AnyAsync(relationship =>
-                relationship.PetId == pet.Id && relationship.VetId == vet.Id))
+            else if (existingRelationship?.Status != Status.Revoked && existingRelationship != null)
             {
                 ModelState.AddModelError(nameof(model.VetId), "This veterinary professional is already connected to the pet.");
             }
@@ -100,17 +108,100 @@ namespace pawfolio_webapp.Controllers
                 return View(model);
             }
 
-            _context.VetPetRelationships.Add(new VetPetRelationship
+            if (existingRelationship != null)
             {
-                PetId = pet.Id,
-                VetId = vet!.Id,
-                RelationshipType = model.RelationshipType,
-                AccessLevel = model.AccessLevel,
-                Status = Status.Active
-            });
+                // Reuse a revoked row so the unique (PetId, VetId) constraint
+                // is respected even when the filtered-index migration is not
+                // yet applied to the current database.
+                existingRelationship.RelationshipType = model.RelationshipType;
+                existingRelationship.AccessLevel = model.AccessLevel;
+                existingRelationship.RelationshipSince = DateTime.UtcNow;
+                existingRelationship.Status = Status.Active;
+            }
+            else
+            {
+                _context.VetPetRelationships.Add(new VetPetRelationship
+                {
+                    PetId = pet.Id,
+                    VetId = vet!.Id,
+                    RelationshipType = model.RelationshipType,
+                    AccessLevel = model.AccessLevel,
+                    Status = Status.Active
+                });
+            }
 
             await _context.SaveChangesAsync();
             TempData["ProfileMessage"] = $"{vet.FirstName} {vet.LastName} was added as a veterinary professional.";
+            return RedirectToAction(nameof(Profile), new { id = pet.Id });
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> EditVeterinary(int id, int relationshipId)
+        {
+            var pet = FindOwnedPet(id);
+            if (pet == null)
+            {
+                return NotFound();
+            }
+
+            var relationship = await _context.VetPetRelationships
+                .Include(currentRelationship => currentRelationship.Vet)
+                .FirstOrDefaultAsync(currentRelationship =>
+                    currentRelationship.Id == relationshipId &&
+                    currentRelationship.PetId == pet.Id &&
+                    currentRelationship.Status != Status.Revoked);
+
+            if (relationship == null)
+            {
+                return NotFound();
+            }
+
+            relationship.Pet = pet;
+            return View(relationship);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> EditVeterinary(
+            int id,
+            int relationshipId,
+            RelationshipType relationshipType,
+            AccessLevel accessLevel)
+        {
+            var pet = FindOwnedPet(id);
+            if (pet == null)
+            {
+                return NotFound();
+            }
+
+            if (!Enum.IsDefined(relationshipType) || !Enum.IsDefined(accessLevel))
+            {
+                ModelState.AddModelError(string.Empty, "Select valid relationship settings.");
+            }
+
+            var relationship = await _context.VetPetRelationships
+                .Include(currentRelationship => currentRelationship.Vet)
+                .FirstOrDefaultAsync(currentRelationship =>
+                    currentRelationship.Id == relationshipId &&
+                    currentRelationship.PetId == pet.Id &&
+                    currentRelationship.Status != Status.Revoked);
+
+            if (relationship == null)
+            {
+                return NotFound();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                relationship.Pet = pet;
+                return View(relationship);
+            }
+
+            relationship.RelationshipType = relationshipType;
+            relationship.AccessLevel = accessLevel;
+            await _context.SaveChangesAsync();
+
+            TempData["ProfileMessage"] = "Veterinary access settings were updated.";
             return RedirectToAction(nameof(Profile), new { id = pet.Id });
         }
 

@@ -36,7 +36,8 @@ namespace pawfolio_webapp.Data
 
             modelBuilder.Entity<VetPetRelationship>()
                 .HasIndex(relationship => new { relationship.PetId, relationship.VetId })
-                .IsUnique();
+                .IsUnique()
+                .HasFilter("[Status] <> 'Revoked'");
 
             modelBuilder.Entity<VetPetRelationship>()
                 .Property(relationship => relationship.Status)
