@@ -72,8 +72,6 @@ namespace pawfolio_webapp.Models
             NotFixed
         }
 
-
-
         // Constructor for the Pet class to initialize properties
         public Pet()
         {
