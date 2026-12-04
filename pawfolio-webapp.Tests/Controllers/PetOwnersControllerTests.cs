@@ -34,8 +34,8 @@ public class PetOwnersControllerTests
         using var context = CreateContext();
 
         context.Pets.AddRange(
-            new Pet { Name = "Max", Breed = "Labrador", Age = 5, Gender = "Male", UserId = "user-1" },
-            new Pet { Name = "Bella", Breed = "Beagle", Age = 3, Gender = "Female", UserId = "user-2" });
+            new Pet { Name = "Max", Breed = "Labrador", Age = 5, Gender = "Male", UserId = "user-1", Species = "Dog" },
+            new Pet { Name = "Bella", Breed = "Bombay", Age = 3, Gender = "Female", UserId = "user-2", Species = "Cat" });
 
         context.SaveChanges();
 
@@ -56,9 +56,9 @@ public class PetOwnersControllerTests
         using var context = CreateContext();
 
         context.Pets.AddRange(
-            new Pet { Name = "Ziggy", Breed = "Poodle", Age = 4, Gender = "Male", UserId = "user-1" },
-            new Pet { Name = "Bella", Breed = "Beagle", Age = 3, Gender = "Female", UserId = "user-1" },
-            new Pet { Name = "Milo", Breed = "Tabby", Age = 2, Gender = "Male", UserId = "user-1" });
+            new Pet { Name = "Ziggy", Breed = "Poodle", Age = 4, Gender = "Male", UserId = "user-1", Species = "Dog" },
+            new Pet { Name = "Bella", Breed = "Beagle", Age = 3, Gender = "Female", UserId = "user-1", Species = "Dog" },
+            new Pet { Name = "Milo", Breed = "Tabby", Age = 2, Gender = "Male", UserId = "user-1", Species = "Cat" });
 
         context.SaveChanges();
 

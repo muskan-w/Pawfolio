@@ -72,9 +72,7 @@
                 <input type="hidden" name="section" value="weight" />
                 <label for="weight" class="form-label">Weight</label>
                 <input id="weight" name="value" type="number" class="form-control" maxlength="1000" value="@Model.Weight" placeholder="e.g. 12" />
-                <select id="weight-unit" name="unit" asp-for="WeightUnit" class="form-select"
-                    asp-items="@(Html.GetEnumSelectList<Pet.WeightUnitSelection>())">
-                </select>
+                <select id="weight-unit" name="unit" class="form-select" value="@Model.WeightUnit" asp-items="@(Html.GetEnumSelectList<Pet.WeightUnitSelection>())"></select>
                 <button type="submit" class="pawfolio-btn">Save Weight</button>
             </form>
         </section>
