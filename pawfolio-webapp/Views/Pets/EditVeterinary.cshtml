@@ -1,0 +1,62 @@
+@model pawfolio_webapp.Models.VetPetRelationship
+
+@{
+    ViewData["Title"] = $"Edit Veterinary Access for {Model.Pet?.Name}";
+}
+
+<div class="pets-page">
+    <div class="pets-header">
+        <div class="pets-heading">
+            <a asp-action="Profile" asp-route-id="@Model.PetId" class="profile-back-link">
+                &larr; @Model.Pet?.Name's Profile
+            </a>
+            <h1>Edit Veterinary Access</h1>
+            <p>Update the access provided to @Model.Vet?.FirstName @Model.Vet?.LastName.</p>
+        </div>
+    </div>
+
+    <section class="profile-card veterinary-edit-card">
+        <form asp-action="EditVeterinary" asp-route-id="@Model.PetId" asp-route-relationshipId="@Model.Id" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger" role="alert"></div>
+
+            <div class="veterinary-edit-professional">
+                <strong>Veterinary professional:</strong>
+                <strong>@Model.Vet?.FirstName @Model.Vet?.LastName</strong>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="RelationshipType" class="form-label">Relationship type</label>
+                <select asp-for="RelationshipType"
+                        asp-items="Html.GetEnumSelectList<pawfolio_webapp.Models.RelationshipType>()"
+                        class="form-select"></select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="AccessLevel" class="form-label">Access level</label>
+                <select asp-for="AccessLevel"
+                        asp-items="Html.GetEnumSelectList<pawfolio_webapp.Models.AccessLevel>()"
+                        class="form-select"></select>
+            </div>
+
+            <div class="veterinary-edit-actions">
+                <button type="submit" class="pawfolio-btn">Save Changes</button>
+                <a asp-action="Profile" asp-route-id="@Model.PetId" class="pawfolio-brown-btn">Cancel</a>
+            </div>
+        </form>
+
+        <div class="veterinary-revoke-panel">
+            <div>
+                <p>Revoke this professional's access to the pet.</p>
+            </div>
+            <form asp-action="RevokeVeterinaryAccess" asp-route-id="@Model.PetId" method="post"
+                  onsubmit="return confirm('Revoke this veterinary professional\'s access to your pet?');">
+                <input type="hidden" name="relationshipId" value="@Model.Id" />
+                <button type="submit" class="pawfolio-red-btn">Revoke Access</button>
+            </form>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

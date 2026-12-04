@@ -20,7 +20,7 @@
         else
         {
             <div class="table-responsive">
-                <table class="table align-middle">
+                <table class="table align-middle vet-dashboard-table">
                     <thead>
                         <tr>
                             <th>Pet</th>
@@ -37,8 +37,24 @@
                             <td>@relationship.Pet.Name</td>
                             <td>@relationship.Pet.Species</td>
                             <td>@relationship.Pet.Breed</td>
-                            <td>@relationship.RelationshipType</td>
-                            <td>@relationship.AccessLevel</td>
+                            <td>
+                                @(relationship.RelationshipType switch
+                                {
+                                    RelationshipType.GeneralVet => "General Vet",
+                                    RelationshipType.PrimaryVet => "Primary Vet",
+                                    RelationshipType.SpecialistVet => "Specialist Vet",
+                                    RelationshipType.EmergencyVet => "Emergency Vet",
+                                    _ => relationship.RelationshipType.ToString()
+                                })
+                            </td>
+                            <td>
+                                @(relationship.AccessLevel switch
+                                {
+                                    AccessLevel.ReadOnly => "Read Only",
+                                    AccessLevel.FullAccess => "Full Access",
+                                    _ => relationship.AccessLevel.ToString()
+                                })
+                            </td>
                         </tr>
                     }
                     </tbody>

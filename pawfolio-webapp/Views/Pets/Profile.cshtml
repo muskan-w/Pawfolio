@@ -33,40 +33,7 @@
         <div class="alert alert-success" role="status">@message</div>
     }
 
-    <section class="profile-card">
-        <h2>Veterinary Professionals</h2>
-        @if (!Model.VetPetRelationships.Any(relationship => relationship.Status != pawfolio_webapp.Models.Status.Revoked))
-        {
-            <p>No veterinary professionals have access to this pet.</p>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table profile-table">
-                    <thead>
-                        <tr><th>Veterinarian</th><th>Relationship</th><th>Access</th><th>Status</th><th></th></tr>
-                    </thead>
-                    <tbody>
-                    @foreach (var relationship in Model.VetPetRelationships.Where(relationship => relationship.Status != pawfolio_webapp.Models.Status.Revoked))
-                    {
-                        <tr>
-                            <td>@relationship.Vet.FirstName @relationship.Vet.LastName</td>
-                            <td>@relationship.RelationshipType</td>
-                            <td>@relationship.AccessLevel</td>
-                            <td>
-                                <form asp-action="RevokeVeterinaryAccess" asp-route-id="@Model.Id" method="post"
-                                      onsubmit="return confirm('Revoke this veterinary professional\'s access to your pet?');">
-                                    <input type="hidden" name="relationshipId" value="@relationship.Id" />
-                                    <button type="submit" class="btn btn-outline-danger">Revoke Access</button>
-                                </form>
-                            </td>
-                        </tr>
-                    }
-                    </tbody>
-                </table>
-            </div>
-        }
-    </section>
+    
 
     <div class="profile-grid">
         <section class="profile-card profile-summary-card">
@@ -96,7 +63,60 @@
                 </tbody>
             </table>
         </section>
-
+        <section class="profile-card">
+            <h2>Veterinary Professionals</h2>
+            @if (!Model.VetPetRelationships.Any(relationship => relationship.Status != pawfolio_webapp.Models.Status.Revoked))
+            {
+                <p>No veterinary professionals have access to this pet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table profile-table veterinary-access-table">
+                        <thead>
+                            <tr>
+                                <th>Veterinarian</th>
+                                <th>Relationship</th>
+                                <th>Access</th>
+                                <th class="veterinary-actions-heading">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var relationship in Model.VetPetRelationships.Where(relationship => relationship.Status != pawfolio_webapp.Models.Status.Revoked))
+                            {
+                                <tr>
+                                    <td>@relationship.Vet.FirstName @relationship.Vet.LastName</td>
+                                    <td>
+                                        @Html.DisplayFor(_ => relationship.RelationshipType)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(_ => relationship.AccessLevel)
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a asp-action="EditVeterinary"
+                                               asp-route-id="@Model.Id"
+                                               asp-route-relationshipId="@relationship.Id"
+                                               class="btn btn-sm btn-primary">
+                                                Edit
+                                            </a>
+                                            <form asp-action="RevokeVeterinaryAccess"
+                                                  asp-route-id="@Model.Id"
+                                                  method="post"
+                                                  class="m-0"
+                                                  onsubmit="return confirm('Revoke this veterinary professional\'s access to your pet?');">
+                                                <input type="hidden" name="relationshipId" value="@relationship.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger">Revoke</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
         <section class="profile-card">
             <h2>Weight</h2>
             <p class="care-info-value">@(Model.Weight ?? "No weight information added yet.")</p>
