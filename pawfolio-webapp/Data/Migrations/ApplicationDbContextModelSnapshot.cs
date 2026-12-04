@@ -398,7 +398,8 @@ namespace pawfolio_webapp.Data.Migrations
                     b.HasIndex("VetId");
 
                     b.HasIndex("PetId", "VetId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("[Status] <> 'Revoked'");
 
                     b.ToTable("VetPetRelationships");
                 });

@@ -40,7 +40,8 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
              SignInManager<User> signInManager,
              ILogger<RegisterModel> logger,
              IConfiguration configuration,
-             IHttpClientFactory httpClientFactory)
+             IHttpClientFactory httpClientFactory,
+             ApplicationDbContext context)
         {
             _userManager = userManager;
             _userStore = userStore;
@@ -49,6 +50,7 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
             _logger = logger;
             _configuration = configuration;
             _httpClientFactory = httpClientFactory;
+            _context = context;
         }
 
         /// <summary>
@@ -151,6 +153,16 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
                 return Page();
             }
 
+            if (Input.Role == "VeterinaryProfessional")
+            {
+                ValidateVeterinaryDetails();
+
+                if (!ModelState.IsValid)
+                {
+                    return Page();
+                }
+            }
+
             if (!AllowedRoles.Contains(Input.Role))
             {
                 ModelState.AddModelError(
@@ -196,6 +208,34 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
                 }
 
                 return Page();
+            }
+
+            if (Input.Role == "VeterinaryProfessional")
+            {
+                _context.VetInfos.Add(new VetInfo
+                {
+                    UserId = user.Id,
+                    LicenseNumber = Input.LicenseNumber,
+                    ClinicName = Input.ClinicName,
+                    ClinicAddress = Input.ClinicAddress,
+                    ClinicContact = Input.ClinicContact,
+                    ClinicianPosition = Input.ClinicianPosition,
+                    ApprovalStatus = "Pending"
+                });
+
+                try
+                {
+                    await _context.SaveChangesAsync();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogError(ex, "Veterinary details could not be saved for {Email}.", Input.Email);
+                    await _userManager.DeleteAsync(user);
+                    ModelState.AddModelError(
+                        string.Empty,
+                        "Registration could not be completed because the veterinary details could not be saved.");
+                    return Page();
+                }
             }
 
             var confirmationCode = await _userManager.GenerateEmailConfirmationTokenAsync(user);
@@ -319,7 +359,12 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
         {
             try
             {
-                return Activator.CreateInstance<User>();
+                return new User
+                {
+                    FirstName = Input.FirstName,
+                    LastName = Input.LastName,
+                    Role = Input.Role
+                };
             }
             catch
             {

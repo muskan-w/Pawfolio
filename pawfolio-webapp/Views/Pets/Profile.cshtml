@@ -15,9 +15,14 @@
             <h1>@Model.Name's Profile</h1>
             <p>Pet information and care history</p>
         </div>
-        <a asp-action="DownloadProfile" asp-route-id="@Model.Id" class="pawfolio-btn profile-download-btn">
-            Download Profile
-        </a>
+        <div class="profile-header-actions">
+            <a asp-action="AddVeterinary" asp-route-id="@Model.Id" class="pawfolio-btn">
+                Add Veterinary
+            </a>
+            <a asp-action="DownloadProfile" asp-route-id="@Model.Id" class="pawfolio-btn profile-download-btn">
+                Download Profile
+            </a>
+        </div>
     </div>
 
     @if (TempData["ProfileError"] is string error)
@@ -28,6 +33,8 @@
     {
         <div class="alert alert-success" role="status">@message</div>
     }
+
+    
 
     <div class="profile-grid">
         <section class="profile-card profile-summary-card">
@@ -57,7 +64,60 @@
                 </tbody>
             </table>
         </section>
-
+        <section class="profile-card">
+            <h2>Veterinary Professionals</h2>
+            @if (!Model.VetPetRelationships.Any(relationship => relationship.Status != pawfolio_webapp.Models.Status.Revoked))
+            {
+                <p>No veterinary professionals have access to this pet.</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table profile-table veterinary-access-table">
+                        <thead>
+                            <tr>
+                                <th>Veterinarian</th>
+                                <th>Relationship</th>
+                                <th>Access</th>
+                                <th class="veterinary-actions-heading">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var relationship in Model.VetPetRelationships.Where(relationship => relationship.Status != pawfolio_webapp.Models.Status.Revoked))
+                            {
+                                <tr>
+                                    <td>@relationship.Vet.FirstName @relationship.Vet.LastName</td>
+                                    <td>
+                                        @Html.DisplayFor(_ => relationship.RelationshipType)
+                                    </td>
+                                    <td>
+                                        @Html.DisplayFor(_ => relationship.AccessLevel)
+                                    </td>
+                                    <td>
+                                        <div class="d-flex gap-1">
+                                            <a asp-action="EditVeterinary"
+                                               asp-route-id="@Model.Id"
+                                               asp-route-relationshipId="@relationship.Id"
+                                               class="btn btn-sm btn-primary">
+                                                Edit
+                                            </a>
+                                            <form asp-action="RevokeVeterinaryAccess"
+                                                  asp-route-id="@Model.Id"
+                                                  method="post"
+                                                  class="m-0"
+                                                  onsubmit="return confirm('Revoke this veterinary professional\'s access to your pet?');">
+                                                <input type="hidden" name="relationshipId" value="@relationship.Id" />
+                                                <button type="submit" class="btn btn-sm btn-danger">Revoke</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
         <section class="profile-card">
             <h2>Weight</h2>
             @if (Model.Weight.HasValue && !string.IsNullOrWhiteSpace(Model.WeightUnit))

@@ -243,13 +243,37 @@ h1 {
     padding: 10px 18px;
 }
 
-.pawfolio-btn:hover {
+.pawfolio-btn:hover,
+.pawfolio-red-btn:hover,
+.pawfolio-brown-btn:hover {
     transform: translateY(-2px);
 }
 
 .p5 .pawfolio-btn {
     background-color: var(--beige);
     color: var(--brown);
+}
+
+.pawfolio-red-btn {
+    display: inline-block;
+    padding: 12px 30px;
+    background-color: red;
+    border-radius: 8px;
+    color: var(--white);
+    font-size: 18px;
+    padding: 10px 18px;
+    text-decoration: none;
+}
+
+.pawfolio-brown-btn {
+    display: inline-block;
+    padding: 12px 30px;
+    background-color: var(--brown);
+    border-radius: 8px;
+    color: var(--white);
+    font-size: 18px;
+    padding: 10px 18px;
+    text-decoration: none;
 }
 
 /* Register and Login page */
@@ -338,6 +362,25 @@ h1 {
     color: var(--textcolor);
     font-size: 18px;
     padding: 0;
+}
+
+/* Veterinary professional dashboard table */
+
+.vet-dashboard-table {
+    margin-bottom: 0;
+    color: var(--textcolor);
+}
+
+.vet-dashboard-table th,
+.vet-dashboard-table td {
+    padding: 14px 18px;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
+.vet-dashboard-table th {
+    color: var(--blue);
+    font-weight: 700;
 }
 
 /* Add pet button */
@@ -921,7 +964,7 @@ h1 {
 
 .profile-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
     gap: 24px;
 }
 
@@ -1030,4 +1073,25 @@ h1 {
     border: 0;
     font-size: 15px;
     cursor: pointer;
+}
+.veterinary-edit-card { 
+    max-width: 600px; 
+    margin: 0 auto; 
+}
+.veterinary-edit-card .form-label { 
+    color: var(--blue); 
+    font-weight: 600; 
+}
+.veterinary-edit-card .form-select { 
+    border: 1px solid var(--blue); 
+    margin-bottom: 14px; 
+}
+.veterinary-edit-card .form-select:focus { 
+    border-color: var(--brown); 
+    box-shadow: 0 0 0 2px rgba(97,53,14,.15); 
+}
+.veterinary-edit-actions { 
+    display: flex; 
+    gap: 10px; 
+    align-items: center; 
 }
