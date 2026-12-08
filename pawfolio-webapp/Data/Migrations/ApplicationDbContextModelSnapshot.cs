@@ -218,6 +218,9 @@ namespace pawfolio_webapp.Data.Migrations
                     b.Property<string>("FoodAmount")
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("FoodType")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Gender")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -265,7 +268,7 @@ namespace pawfolio_webapp.Data.Migrations
                     b.ToTable("Pets");
                 });
 
-            modelBuilder.Entity("pawfolio_webapp.Models.PetWeightHistory", b =>
+            modelBuilder.Entity("pawfolio_webapp.Models.PetCareHistory", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -273,25 +276,104 @@ namespace pawfolio_webapp.Data.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<DateTime?>("AdministrationDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DiagnosisDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("DosageFrequency")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
                     b.Property<DateTime>("EnteredAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("FeedFrequency")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("FoodAmount")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("FoodType")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Frequency")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("NextVaccinationDateUtc")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("PetId")
                         .HasColumnType("int");
 
-                    b.Property<double>("Weight")
-                        .HasColumnType("float");
+                    b.Property<string>("Reason")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
-                    b.Property<string>("WeightUnit")
+                    b.Property<DateTime?>("StartDateUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("TreatmentMedication")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("Unit")
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("Value")
                         .IsRequired()
-                        .HasMaxLength(10)
-                        .HasColumnType("nvarchar(10)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<bool?>("WasTreated")
+                        .HasColumnType("bit");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("PetId", "EnteredAtUtc");
+                    b.HasIndex("PetId", "Category", "EnteredAtUtc");
 
-                    b.ToTable("PetWeightHistory");
+                    b.ToTable("PetCareHistory");
+                });
+
+            modelBuilder.Entity("pawfolio_webapp.Models.PetComment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AuthorId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("nvarchar(4000)");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("PetId", "CreatedAtUtc");
+
+                    b.ToTable("PetComments");
                 });
 
             modelBuilder.Entity("pawfolio_webapp.Models.User", b =>
@@ -458,6 +540,49 @@ namespace pawfolio_webapp.Data.Migrations
                     b.ToTable("VetPetRelationships");
                 });
 
+            modelBuilder.Entity("pawfolio_webapp.Models.VeterinaryInvite", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
+
+                    b.Property<DateTime>("ExpiresAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("InvitedByUserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InvitedByUserId");
+
+                    b.HasIndex("PetId");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.ToTable("VeterinaryInvites");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -509,13 +634,32 @@ namespace pawfolio_webapp.Data.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("pawfolio_webapp.Models.PetWeightHistory", b =>
+            modelBuilder.Entity("pawfolio_webapp.Models.PetCareHistory", b =>
                 {
                     b.HasOne("pawfolio_webapp.Models.Pet", "Pet")
-                        .WithMany("WeightHistory")
+                        .WithMany("CareHistory")
                         .HasForeignKey("PetId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Pet");
+                });
+
+            modelBuilder.Entity("pawfolio_webapp.Models.PetComment", b =>
+                {
+                    b.HasOne("pawfolio_webapp.Models.User", "Author")
+                        .WithMany("PetComments")
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("pawfolio_webapp.Models.Pet", "Pet")
+                        .WithMany("Comments")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Author");
 
                     b.Navigation("Pet");
                 });
@@ -550,18 +694,45 @@ namespace pawfolio_webapp.Data.Migrations
                     b.Navigation("Vet");
                 });
 
+            modelBuilder.Entity("pawfolio_webapp.Models.VeterinaryInvite", b =>
+                {
+                    b.HasOne("pawfolio_webapp.Models.User", "InvitedByUser")
+                        .WithMany("VeterinaryInvites")
+                        .HasForeignKey("InvitedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("pawfolio_webapp.Models.Pet", "Pet")
+                        .WithMany("VeterinaryInvites")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("InvitedByUser");
+
+                    b.Navigation("Pet");
+                });
+
             modelBuilder.Entity("pawfolio_webapp.Models.Pet", b =>
                 {
+                    b.Navigation("CareHistory");
+
+                    b.Navigation("Comments");
+
                     b.Navigation("VetPetRelationships");
 
-                    b.Navigation("WeightHistory");
+                    b.Navigation("VeterinaryInvites");
                 });
 
             modelBuilder.Entity("pawfolio_webapp.Models.User", b =>
                 {
+                    b.Navigation("PetComments");
+
                     b.Navigation("VetInfo");
 
                     b.Navigation("VetPetRelationships");
+
+                    b.Navigation("VeterinaryInvites");
                 });
 #pragma warning restore 612, 618
         }

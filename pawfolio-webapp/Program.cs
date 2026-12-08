@@ -3,12 +3,15 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using pawfolio_webapp.Data;
 using pawfolio_webapp.Models;
+using QuestPDF.Infrastructure;
 using Smtp2Go;
 using Smtp2Go.Api;
 
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+QuestPDF.Settings.License = LicenseType.Community;
 
 
 // Add services to the container.

@@ -27,6 +27,7 @@
     <Compile Remove="Areas\Identity\Pages\Account\Lockout.cshtml.cs" />
     <Compile Remove="Areas\Identity\Pages\Account\ResetPassword.cshtml.cs" />
     <Compile Remove="Areas\Identity\Pages\Account\ResetPasswordConfirmation.cshtml.cs" />
+    <Compile Remove="Models\PetWeightHistory.cs" />
   </ItemGroup>
 
   <ItemGroup>
@@ -60,6 +61,8 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="DocumentFormat.OpenXml" Version="3.3.0" />
+    <PackageReference Include="QuestPDF" Version="2025.12.3" />
     <PackageReference Include="Smtp2Go.ApiClient" Version="0.0.5" />
     <PackageReference Include="System.Security.Cryptography.Pkcs" Version="10.0.14" />
   </ItemGroup>

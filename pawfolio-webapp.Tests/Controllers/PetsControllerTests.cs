@@ -373,7 +373,11 @@ public class PetsControllerTests
         ApplicationDbContext context,
         ClaimsPrincipal user)
     {
-        return new PetsController(context)
+        return new PetsController(
+            context,
+            null!,
+            null!,
+            null!)
         {
             ControllerContext = new ControllerContext
             {

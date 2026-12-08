@@ -11,7 +11,9 @@ namespace pawfolio_webapp.Data
         public DbSet<pawfolio_webapp.Models.FileModel> Files => Set<FileModel>();
         public DbSet<VetInfo> VetInfos => Set<VetInfo>();
         public DbSet<VetPetRelationship> VetPetRelationships => Set<VetPetRelationship>();
-        public DbSet<PetWeightHistory> PetWeightHistory => Set<PetWeightHistory>();
+        public DbSet<PetCareHistory> PetCareHistory => Set<PetCareHistory>();
+        public DbSet<PetComment> PetComments => Set<PetComment>();
+        public DbSet<VeterinaryInvite> VeterinaryInvites => Set<VeterinaryInvite>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -22,15 +24,6 @@ namespace pawfolio_webapp.Data
                 .WithOne(user => user.VetInfo)
                 .HasForeignKey<VetInfo>(vetInfo => vetInfo.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<PetWeightHistory>()
-                .HasOne(weightHistory => weightHistory.Pet)
-                .WithMany(pet => pet.WeightHistory)
-                .HasForeignKey(weightHistory => weightHistory.PetId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<PetWeightHistory>()
-                .HasIndex(weightHistory => new { weightHistory.PetId, weightHistory.EnteredAtUtc });
 
             modelBuilder.Entity<VetPetRelationship>()
                 .HasOne(relationship => relationship.Pet)
@@ -63,6 +56,45 @@ namespace pawfolio_webapp.Data
                 .Property(relationship => relationship.AccessLevel)
                 .HasConversion<string>()
                 .HasMaxLength(20);
+
+            modelBuilder.Entity<PetCareHistory>()
+                .HasIndex(history => new
+                {
+                    history.PetId,
+                    history.Category,
+                    history.EnteredAtUtc
+                });
+
+            modelBuilder.Entity<PetComment>()
+                .HasOne(comment => comment.Pet)
+                .WithMany(pet => pet.Comments)
+                .HasForeignKey(comment => comment.PetId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PetComment>()
+                .HasOne(comment => comment.Author)
+                .WithMany(user => user.PetComments)
+                .HasForeignKey(comment => comment.AuthorId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<PetComment>()
+                .HasIndex(comment => new { comment.PetId, comment.CreatedAtUtc });
+
+            modelBuilder.Entity<VeterinaryInvite>()
+                .HasOne(invite => invite.Pet)
+                .WithMany(pet => pet.VeterinaryInvites)
+                .HasForeignKey(invite => invite.PetId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<VeterinaryInvite>()
+                .HasOne(invite => invite.InvitedByUser)
+                .WithMany(user => user.VeterinaryInvites)
+                .HasForeignKey(invite => invite.InvitedByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<VeterinaryInvite>()
+                .HasIndex(invite => invite.Token)
+                .IsUnique();
         }
     }
 }

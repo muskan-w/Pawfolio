@@ -16,7 +16,11 @@ namespace pawfolio_webapp.Models
 
         public ICollection<VetPetRelationship> VetPetRelationships { get; set; } = new List<VetPetRelationship>();
 
-        public ICollection<PetWeightHistory> WeightHistory { get; set; } = new List<PetWeightHistory>();
+        public ICollection<PetCareHistory> CareHistory { get; set; } = new List<PetCareHistory>();
+
+        public ICollection<PetComment> Comments { get; set; } = new List<PetComment>();
+
+        public ICollection<VeterinaryInvite> VeterinaryInvites { get; set; } = new List<VeterinaryInvite>();
 
         [Required(ErrorMessage = "Please enter the pet's name.")]
         public string Name { get; set; } 
@@ -47,6 +51,8 @@ namespace pawfolio_webapp.Models
 
         public string? Food { get; set; }
 
+        public string? FoodType { get; set; }
+
         public string? Medication { get; set; }
 
         public string? Vaccination { get; set; }
@@ -58,7 +64,6 @@ namespace pawfolio_webapp.Models
         public string? FeedFrequency { get; set; }
         public string? PrimaryVet { get; set; }
         public string? ClinicContactNumber { get; set; }
-
         //enmums for weight unit, gender, and species
         public enum WeightUnitSelection
         {
@@ -79,11 +84,6 @@ namespace pawfolio_webapp.Models
             Other
         }
 
-        public enum FixedStatusSelection
-        {
-            Fixed,
-            NotFixed
-        }
 
         // Constructor for the Pet class to initialize properties
         public Pet()
@@ -93,7 +93,6 @@ namespace pawfolio_webapp.Models
             Age = 0;
             Gender = string.Empty;
             Species = string.Empty;
-            FixedStatus = string.Empty;
         }
     }
 }

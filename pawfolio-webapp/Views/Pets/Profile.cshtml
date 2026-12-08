@@ -1,7 +1,13 @@
 ﻿@model pawfolio_webapp.Models.Pet
+@using System.Security.Claims
 
 @{
     ViewData["Title"] = $"{Model.Name}'s Profile";
+    var currentUserId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+    var isPetOwner = Model.UserId == currentUserId;
+    var isAuthorizedVet = User.IsInRole("VeterinaryProfessional") &&
+        Model.VetPetRelationships.Any(relationship =>
+            relationship.VetId == currentUserId && relationship.Status == pawfolio_webapp.Models.Status.Active);
     var pictureSource = Model.ImageData is { Length: > 0 } && !string.IsNullOrEmpty(Model.ImageContentType)
         ? $"data:{Model.ImageContentType};base64,{Convert.ToBase64String(Model.ImageData)}"
         : Url.Content("~/images/care.jpg");
@@ -19,9 +25,12 @@
             <a asp-action="AddVeterinary" asp-route-id="@Model.Id" class="pawfolio-btn">
                 Add Veterinary
             </a>
-            <a asp-action="DownloadProfile" asp-route-id="@Model.Id" id="downloadProfileBtn" class="pawfolio-btn profile-download-btn">
-                Download Profile
-            </a>
+            <div class="profile-download-btn">
+                <span>Download Profile:</span>
+                <a asp-action="DownloadProfile" asp-route-id="@Model.Id" asp-route-format="txt">TXT</a>
+                <a asp-action="DownloadProfile" asp-route-id="@Model.Id" asp-route-format="pdf">PDF</a>
+                <a asp-action="DownloadProfile" asp-route-id="@Model.Id" asp-route-format="docx">DOCX</a>
+            </div>
         </div>
     </div>
 
@@ -121,6 +130,12 @@
                     </table>
                 </div>
             }
+            <p class="care-info-value">If your veterinary professional is not in Pawfolio, send them an invitation.</p>
+            <form asp-action="InviteVeterinary" asp-route-id="@Model.Id" method="post" class="care-info-form">
+                <label for="veterinary-email" class="form-label">Veterinary professional email</label>
+                <input id="veterinary-email" name="email" type="email" class="form-control" maxlength="256" required />
+                <button type="submit" class="pawfolio-btn">Send Invitation</button>
+            </form>
         </section>
         <section class="profile-card">
             <h2>Weight</h2>
@@ -139,7 +154,7 @@
                 <select id="weight-unit" name="unit" class="form-select" value="@Model.WeightUnit" asp-items="@(Html.GetEnumSelectList<Pet.WeightUnitSelection>())"></select>
                 <button type="submit" class="pawfolio-btn">Save Weight</button>
             </form>
-            @if (Model.WeightHistory.Any())
+            @if (Model.CareHistory.Any())
             {
                 <h3>Recent weight entries</h3>
                 <div class="table-responsive">
@@ -151,11 +166,11 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach (var entry in Model.WeightHistory.OrderByDescending(weightHistory => weightHistory.EnteredAtUtc))
+                            @foreach (var entry in Model.CareHistory.Where(entry => entry.Category == pawfolio_webapp.Models.CareCategory.Weight).OrderByDescending(careHistory => careHistory.EnteredAtUtc))
                             {
                                 <tr>
                                     <td>@entry.EnteredAtUtc.ToLocalTime().ToString("g")</td>
-                                    <td>@entry.Weight.ToString("0.##") @entry.WeightUnit</td>
+                                    <td>@entry.Value @entry.Unit</td>
                                 </tr>
                             }
                         </tbody>
@@ -164,33 +179,97 @@
             }
         </section>
 
+
+        <section class="profile-card">
+            <h2>Comments</h2>
+            @if (isAuthorizedVet)
+            {
+                <form asp-action="AddComment" asp-route-id="@Model.Id" method="post" class="care-info-form">
+                    <label for="comment-content" class="form-label">Add a comment</label>
+                    <textarea id="comment-content" name="content" class="form-control" maxlength="4000" rows="4" required></textarea>
+                    <button type="submit" class="pawfolio-btn">Add Comment</button>
+                </form>
+            }
+            @if (!Model.Comments.Any())
+            {
+                <p class="care-info-value">No comments have been added.</p>
+            }
+            else
+            {
+                <div class="profile-comments">
+                    @foreach (var comment in Model.Comments.OrderByDescending(comment => comment.CreatedAtUtc))
+                    {
+                        <article class="profile-comment">
+                            <div class="d-flex justify-content-between align-items-start gap-2">
+                                <div>
+                                    <strong>@comment.Author.FirstName @comment.Author.LastName</strong>
+                                    <small class="text-muted">@comment.CreatedAtUtc.ToLocalTime().ToString("g")</small>
+                                </div>
+                                @if (isPetOwner || comment.AuthorId == currentUserId)
+                                {
+                                    <form asp-action="DeleteComment" asp-route-id="@Model.Id" method="post" class="m-0">
+                                        <input type="hidden" name="commentId" value="@comment.Id" />
+                                        <button type="submit" class="btn btn-sm btn-danger">Delete</button>
+                                    </form>
+                                }
+                            </div>
+                            <p>@comment.Content</p>
+                        </article>
+                    }
+                </div>
+            }
+        </section>
+
         <section class="profile-card">
             <h2>Food</h2>
-            <p class="care-info-value">@(Model.Food ?? "No food information added yet.")</p>
             <form asp-action="SaveCareInfo" asp-route-id="@Model.Id" method="post" class="care-info-form">
                 <input type="hidden" name="section" value="food" />
-                <label for="food" class="form-label">Food information</label>
                 <table>
                     <tr>
                         <td>
-                            <input id="food" name="value" type="text" class="form-control" maxlength="1000" value="@Model.Food" placeholder="Food Brand or Name" />
+                            <label for="food" class="form-label">Food name/brand</label>
+                            <input id="food" name="value" type="text" class="form-control" maxlength="2000" value="@Model.Food" placeholder="Food brand or name" required />
                         </td>
                     </tr>
                     <tr>
                         <td>
-                            <label for="food-amount" class="form-label">Food Amount</label>
-                            <input id="food-amount" name="amount" type="number" class="form-control" maxlength="1000" value="@Model.FoodAmount" placeholder="Amount of food (e.g., 1 cup)" />
+                            <label for="food-type" class="form-label">Type of food</label>
+                            <select id="food-type" name="foodType" class="form-select" required>
+                                <option value="">Select food type</option>
+                                <option value="Wet">Wet</option>
+                                <option value="Dry">Dry</option>
+                            </select>
                         </td>
                     </tr>
                     <tr>
                         <td>
-                            <label for="feed-frequency" class="form-label">Feeding Frequency</label>
-                            <input id="feed-frequency" name="amount" type="number" class="form-control" maxlength="1000" value="@Model.FeedFrequency" placeholder="How often the pet is fed (e.g., 2 times daily)" />
+                            <label for="food-amount" class="form-label">Amount including unit</label>
+                            <input id="food-amount" name="amount" type="text" class="form-control" maxlength="200" value="@Model.FoodAmount" placeholder="e.g., 1 cup" required />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>
+                            <label for="feed-frequency" class="form-label">Frequency</label>
+                            <input id="feed-frequency" name="feedFrequency" type="text" class="form-control" maxlength="100" value="@Model.FeedFrequency" placeholder="e.g., twice daily" required />
                         </td>
                     </tr>
                 </table>
                 <button type="submit" class="pawfolio-btn">Save Food</button>
             </form>
+            @if (Model.CareHistory.Any(entry => entry.Category == pawfolio_webapp.Models.CareCategory.Food))
+            {
+                <div class="table-responsive">
+                    <table class="table profile-table">
+                        <thead><tr><th>Food name/brand</th><th>Type</th><th>Amount</th><th>Frequency</th><th>Date logged</th></tr></thead>
+                        <tbody>
+                            @foreach (var entry in Model.CareHistory.Where(entry => entry.Category == pawfolio_webapp.Models.CareCategory.Food).OrderByDescending(entry => entry.EnteredAtUtc))
+                            {
+                                <tr><td>@entry.Value</td><td>@entry.FoodType</td><td>@entry.FoodAmount</td><td>@entry.FeedFrequency</td><td>@entry.EnteredAtUtc.ToLocalTime().ToString("g")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
         </section>
 
         <section class="profile-card">
@@ -202,50 +281,144 @@
                 <textarea id="allergies" name="value" class="form-control" maxlength="1000" rows="3" placeholder="Details about allergies">@Model.Allergies</textarea>
                 <button type="submit" class="pawfolio-btn">Save Allergies</button>
             </form>
+            @if (Model.CareHistory.Any(entry => entry.Category == pawfolio_webapp.Models.CareCategory.Allergies))
+            {
+                <div class="table-responsive">
+                    <table class="table profile-table">
+                        <thead><tr><th>Date logged</th><th>Allergy information</th></tr></thead>
+                        <tbody>
+                            @foreach (var entry in Model.CareHistory.Where(entry => entry.Category == pawfolio_webapp.Models.CareCategory.Allergies).OrderByDescending(entry => entry.EnteredAtUtc))
+                            {
+                                <tr><td>@entry.EnteredAtUtc.ToLocalTime().ToString("g")</td><td>@entry.Value</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
         </section>
 
         <section class="profile-card">
-            <h2>Medication</h2>
-            <p class="care-info-value">@(Model.Medication ?? "No medication information added yet.")</p>
+            <h2>Medication/Supplement</h2>
             <form asp-action="SaveCareInfo" asp-route-id="@Model.Id" method="post" class="care-info-form">
                 <input type="hidden" name="section" value="medication" />
-                <label for="medication" class="form-label">Medication information</label>
-                <textarea id="medication" name="value" class="form-control" maxlength="1000" rows="3" placeholder="Medication and dosage notes">@Model.Medication</textarea>
-                <button type="submit" class="pawfolio-btn">Save Medication</button>
+                <label for="medication" class="form-label">Medication or supplement</label>
+                <input id="medication" name="value" type="text" class="form-control" maxlength="2000" required />
+                <label for="medication-start-date" class="form-label">Start date</label>
+                <input id="medication-start-date" name="startDate" type="date" class="form-control" required />
+                <label for="dosage-frequency" class="form-label">Dosage/frequency</label>
+                <input id="dosage-frequency" name="dosageFrequency" type="text" class="form-control" maxlength="200" required />
+                <label for="medication-reason" class="form-label">Reason for administration</label>
+                <textarea id="medication-reason" name="reason" class="form-control" maxlength="2000" rows="2" required></textarea>
+                <button type="submit" class="pawfolio-btn">Add Medication</button>
             </form>
+            @if (Model.CareHistory.Any(entry => entry.Category == pawfolio_webapp.Models.CareCategory.Medication))
+            {
+                <div class="table-responsive">
+                    <table class="table profile-table">
+                        <thead><tr><th>Start date</th><th>Medication/Supplement</th><th>Dosage/Frequency</th><th>Reason</th></tr></thead>
+                        <tbody>
+                            @foreach (var entry in Model.CareHistory.Where(entry => entry.Category == pawfolio_webapp.Models.CareCategory.Medication).OrderByDescending(entry => entry.StartDateUtc))
+                            {
+                                <tr><td>@entry.StartDateUtc?.ToLocalTime().ToString("d")</td><td>@entry.Value</td><td>@entry.DosageFrequency</td><td>@entry.Reason</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
         </section>
 
         <section class="profile-card">
             <h2>Vaccination</h2>
-            <p class="care-info-value">@(Model.Vaccination ?? "No vaccination information added yet.")</p>
             <form asp-action="SaveCareInfo" asp-route-id="@Model.Id" method="post" class="care-info-form">
                 <input type="hidden" name="section" value="vaccination" />
-                <label for="vaccination" class="form-label">Vaccination information</label>
-                <textarea id="vaccination" name="value" class="form-control" maxlength="1000" rows="3" placeholder="Vaccination and date notes">@Model.Vaccination</textarea>
-                <button type="submit" class="pawfolio-btn">Save Vaccination</button>
+                <label for="vaccination" class="form-label">Vaccination</label>
+                <input id="vaccination" name="value" type="text" class="form-control" maxlength="2000" required />
+                <label for="administration-date" class="form-label">Administration date</label>
+                <input id="administration-date" name="administrationDate" type="date" class="form-control" required />
+                <label for="next-vaccination-date" class="form-label">Next vaccination date</label>
+                <input id="next-vaccination-date" name="nextVaccinationDate" type="date" class="form-control" />
+                <button type="submit" class="pawfolio-btn">Add Vaccination</button>
             </form>
+            @if (Model.CareHistory.Any(entry => entry.Category == pawfolio_webapp.Models.CareCategory.Vaccination))
+            {
+                <div class="table-responsive">
+                    <table class="table profile-table">
+                        <thead><tr><th>Administration date</th><th>Vaccination</th><th>Next vaccination date</th></tr></thead>
+                        <tbody>
+                            @foreach (var entry in Model.CareHistory.Where(entry => entry.Category == pawfolio_webapp.Models.CareCategory.Vaccination).OrderByDescending(entry => entry.AdministrationDateUtc))
+                            {
+                                <tr><td>@entry.AdministrationDateUtc?.ToLocalTime().ToString("d")</td><td>@entry.Value</td><td>@entry.NextVaccinationDateUtc?.ToLocalTime().ToString("d")</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
         </section>
 
         <section class="profile-card">
-            <h2>Symptoms</h2>
-            <p class="care-info-value">@(Model.SymptomTracker ?? "No symptom information added yet.")</p>
+            <h2>Symptom Tracker</h2>
             <form asp-action="SaveCareInfo" asp-route-id="@Model.Id" method="post" class="care-info-form">
                 <input type="hidden" name="section" value="symptoms" />
-                <label for="symptoms" class="form-label">Symptom information</label>
-                <textarea id="symptoms" name="value" class="form-control" maxlength="1000" rows="3" placeholder="Symptom and description notes">@Model.SymptomTracker</textarea>
-                <button type="submit" class="pawfolio-btn">Save Symptoms</button>
+                <label for="symptoms" class="form-label">Symptom</label>
+                <textarea id="symptoms" name="value" class="form-control" maxlength="2000" rows="2" required></textarea>
+                <label for="symptom-start-date" class="form-label">Start date/time</label>
+                <input id="symptom-start-date" name="startDate" type="datetime-local" class="form-control" required />
+                <label for="symptom-frequency" class="form-label">Frequency</label>
+                <input id="symptom-frequency" name="frequency" type="text" class="form-control" maxlength="200" required />
+                <button type="submit" class="pawfolio-btn">Add Symptom</button>
             </form>
+            @if (Model.CareHistory.Any(entry => entry.Category == pawfolio_webapp.Models.CareCategory.SymptomTracker))
+            {
+                <div class="table-responsive">
+                    <table class="table profile-table">
+                        <thead><tr><th>Start date/time</th><th>Symptom</th><th>Frequency</th></tr></thead>
+                        <tbody>
+                            @foreach (var entry in Model.CareHistory.Where(entry => entry.Category == pawfolio_webapp.Models.CareCategory.SymptomTracker).OrderByDescending(entry => entry.StartDateUtc))
+                            {
+                                <tr>
+                                    <td>@entry.StartDateUtc?.ToLocalTime().ToString("g")</td>
+                                    <td>@entry.Value</td>
+                                    <td>@entry.Frequency</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
         </section>
 
         <section class="profile-card">
             <h2>Previous Illnesses</h2>
-            <p class="care-info-value">@(Model.PreviousIllnesses ?? "No previous illness information added yet.")</p>
             <form asp-action="SaveCareInfo" asp-route-id="@Model.Id" method="post" class="care-info-form">
                 <input type="hidden" name="section" value="previousillnesses" />
-                <label for="previousillnesses" class="form-label">Previous illness information</label>
-                <textarea id="previousillnesses" name="value" class="form-control" maxlength="1000" rows="3" placeholder="Previous illness and treatment notes">@Model.PreviousIllnesses</textarea>
-                <button type="submit" class="pawfolio-btn">Save Previous Illnesses</button>
+                <label for="previousillnesses" class="form-label">Diagnosis</label>
+                <input id="previousillnesses" name="value" type="text" class="form-control" maxlength="2000" required />
+                <label for="diagnosis-date" class="form-label">Diagnosis date</label>
+                <input id="diagnosis-date" name="diagnosisDate" type="date" class="form-control" required />
+                <label for="was-treated" class="form-label">Was it treated?</label>
+                <select id="was-treated" name="wasTreated" class="form-select" required>
+                    <option value="">Select an option</option>
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                </select>
+                <label for="treatment-medication" class="form-label">Treatment medication</label>
+                <input id="treatment-medication" name="treatmentMedication" type="text" class="form-control" maxlength="2000" />
+                <button type="submit" class="pawfolio-btn">Add Previous Illness</button>
             </form>
+            @if (Model.CareHistory.Any(entry => entry.Category == pawfolio_webapp.Models.CareCategory.PreviousIllnesses))
+            {
+                <div class="table-responsive">
+                    <table class="table profile-table">
+                        <thead><tr><th>Diagnosis date</th><th>Diagnosis</th><th>Treated</th><th>Treatment medication</th></tr></thead>
+                        <tbody>
+                            @foreach (var entry in Model.CareHistory.Where(entry => entry.Category == pawfolio_webapp.Models.CareCategory.PreviousIllnesses).OrderByDescending(entry => entry.DiagnosisDateUtc))
+                            {
+                                <tr><td>@entry.DiagnosisDateUtc?.ToLocalTime().ToString("d")</td><td>@entry.Value</td><td>@(entry.WasTreated == true ? "Yes" : "No")</td><td>@entry.TreatmentMedication</td></tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
         </section>
     </div>
 </div>
