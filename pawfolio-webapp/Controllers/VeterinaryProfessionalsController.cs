@@ -26,7 +26,7 @@ namespace pawfolio_webapp.Controllers
 
             if (vetInfo?.ApprovalStatus != "Approved")
             {
-                return RedirectToPage("/Account/PendingApproval", new { area = "Identity" });
+                return RedirectToPage("/Account/Auth/PendingApproval", new { area = "Identity" });
             }
 
             var relationships = await _context.VetPetRelationships

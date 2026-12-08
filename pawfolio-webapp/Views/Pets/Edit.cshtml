@@ -58,6 +58,18 @@
                 <span asp-validation-for="Species" class="text-danger"></span>
             </div>
 
+            <div class="pet-form-group">
+                <label asp-for="PrimaryVet">Primary Clinic</label>
+                <input asp-for="PrimaryVet" class="form-control"/>
+                <span asp-validation-for="PrimaryVet" class="text-danger"></span>
+            </div>
+
+            <div class="pet-form-group">
+                <label asp-for="ClinicContactNumber">Clinic Contact Number</label>
+                <input asp-for="ClinicContactNumber" class="form-control" />
+                <span asp-validation-for="ClinicContactNumber" class="text-danger"></span>
+            </div>
+
             <!-- Form buttons -->
             <div class="pet-form-actions">
                 <button type="submit" class="pawfolio-btn pet-submit-btn">
@@ -68,9 +80,8 @@
                     Cancel
                 </a>
             </div>
-
         </form>
-
+        <a asp-action="@Model.Id" class="pet-actions">Back to Pet Profile</a>
     </div>
 </div>
 

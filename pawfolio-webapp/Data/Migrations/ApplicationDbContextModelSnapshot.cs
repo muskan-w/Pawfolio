@@ -17,7 +17,7 @@ namespace pawfolio_webapp.Data.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.14")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -195,11 +195,27 @@ namespace pawfolio_webapp.Data.Migrations
                     b.Property<int>("Age")
                         .HasColumnType("int");
 
+                    b.Property<string>("Allergies")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Breed")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("ClinicContactNumber")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FeedFrequency")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FixedStatus")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Food")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("FoodAmount")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Gender")
@@ -219,8 +235,17 @@ namespace pawfolio_webapp.Data.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("PreviousIllnesses")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PrimaryVet")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Species")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("SymptomTracker")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("UserId")
@@ -238,6 +263,35 @@ namespace pawfolio_webapp.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Pets");
+                });
+
+            modelBuilder.Entity("pawfolio_webapp.Models.PetWeightHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("EnteredAtUtc")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("PetId")
+                        .HasColumnType("int");
+
+                    b.Property<double>("Weight")
+                        .HasColumnType("float");
+
+                    b.Property<string>("WeightUnit")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("nvarchar(10)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PetId", "EnteredAtUtc");
+
+                    b.ToTable("PetWeightHistory");
                 });
 
             modelBuilder.Entity("pawfolio_webapp.Models.User", b =>
@@ -455,6 +509,17 @@ namespace pawfolio_webapp.Data.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("pawfolio_webapp.Models.PetWeightHistory", b =>
+                {
+                    b.HasOne("pawfolio_webapp.Models.Pet", "Pet")
+                        .WithMany("WeightHistory")
+                        .HasForeignKey("PetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Pet");
+                });
+
             modelBuilder.Entity("pawfolio_webapp.Models.VetInfo", b =>
                 {
                     b.HasOne("pawfolio_webapp.Models.User", "User")
@@ -488,6 +553,8 @@ namespace pawfolio_webapp.Data.Migrations
             modelBuilder.Entity("pawfolio_webapp.Models.Pet", b =>
                 {
                     b.Navigation("VetPetRelationships");
+
+                    b.Navigation("WeightHistory");
                 });
 
             modelBuilder.Entity("pawfolio_webapp.Models.User", b =>

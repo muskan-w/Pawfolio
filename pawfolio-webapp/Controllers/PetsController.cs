@@ -43,13 +43,16 @@ namespace pawfolio_webapp.Controllers
         }
 
         [HttpGet]
-        public IActionResult Profile(int id)
+        public async Task<IActionResult> Profile(int id)
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-            var pet = _context.Pets
+            var pet = await _context.Pets
                 .Include(currentPet => currentPet.VetPetRelationships)
                     .ThenInclude(relationship => relationship.Vet)
-                .FirstOrDefault(currentPet => currentPet.Id == id && currentPet.UserId == userId);
+                .Include(currentPet => currentPet.WeightHistory
+                    .OrderByDescending(weightHistory => weightHistory.EnteredAtUtc)
+                    .Take(5))
+                .FirstOrDefaultAsync(currentPet => currentPet.Id == id && currentPet.UserId == userId);
             return pet == null ? NotFound() : View(pet);
         }
 
@@ -279,7 +282,7 @@ namespace pawfolio_webapp.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> SaveCareInfo(int id, string section, string? value)
+        public async Task<IActionResult> SaveCareInfo(int id, string section, string? value, string? unit)
         {
             var pet = FindOwnedPet(id);
             if (pet == null)
@@ -302,8 +305,21 @@ namespace pawfolio_webapp.Controllers
             switch (section)
             {
                 case "weight":
-                    pet.Weight = double.TryParse(careInfo, out var weight) ? weight : null;
-                    pet.WeightUnit = careInfo;
+                    if (!double.TryParse(careInfo, out var weight) || weight <= 0 || !Enum.TryParse<Pet.WeightUnitSelection>(unit, true, out var selectedUnit))
+                    {
+                        TempData["ProfileError"] = "Enter a positive weight and select a valid unit.";
+                        return RedirectToAction(nameof(Profile), new { id });
+                    }
+
+                    pet.Weight = weight;
+                    pet.WeightUnit = selectedUnit.ToString();
+                    _context.PetWeightHistory.Add(new PetWeightHistory
+                    {
+                        PetId = pet.Id,
+                        Weight = weight,
+                        WeightUnit = pet.WeightUnit,
+                        EnteredAtUtc = DateTime.UtcNow
+                    });
                     break;
                 case "food":
                     pet.Food = careInfo;

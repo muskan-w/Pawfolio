@@ -11,6 +11,7 @@ namespace pawfolio_webapp.Data
         public DbSet<pawfolio_webapp.Models.FileModel> Files => Set<FileModel>();
         public DbSet<VetInfo> VetInfos => Set<VetInfo>();
         public DbSet<VetPetRelationship> VetPetRelationships => Set<VetPetRelationship>();
+        public DbSet<PetWeightHistory> PetWeightHistory => Set<PetWeightHistory>();
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -21,6 +22,15 @@ namespace pawfolio_webapp.Data
                 .WithOne(user => user.VetInfo)
                 .HasForeignKey<VetInfo>(vetInfo => vetInfo.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PetWeightHistory>()
+                .HasOne(weightHistory => weightHistory.Pet)
+                .WithMany(pet => pet.WeightHistory)
+                .HasForeignKey(weightHistory => weightHistory.PetId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PetWeightHistory>()
+                .HasIndex(weightHistory => new { weightHistory.PetId, weightHistory.EnteredAtUtc });
 
             modelBuilder.Entity<VetPetRelationship>()
                 .HasOne(relationship => relationship.Pet)

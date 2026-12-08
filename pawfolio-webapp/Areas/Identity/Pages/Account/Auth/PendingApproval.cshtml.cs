@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 using pawfolio_webapp.Data;
 using pawfolio_webapp.Models;
 
-namespace pawfolio_webapp.Areas.Identity.Pages.Account;
+namespace pawfolio_webapp.Areas.Identity.Pages.Account.Auth;
 
 [Authorize(Roles = "VeterinaryProfessional")]
 public class PendingApprovalModel : PageModel

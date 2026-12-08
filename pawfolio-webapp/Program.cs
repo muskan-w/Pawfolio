@@ -7,6 +7,7 @@ using Smtp2Go;
 using Smtp2Go.Api;
 
 
+
 var builder = WebApplication.CreateBuilder(args);
 
 
@@ -35,8 +36,8 @@ var configuration = builder.Configuration;
 builder.Services.AddAuthentication()
     .AddCookie(options =>
     {
-        options.LoginPath = "/Account/Login";
-        options.AccessDeniedPath = "/Account/AccessDenied";
+        options.LoginPath = "/Account/Auth/Login";
+        options.AccessDeniedPath = "/Account/Auth/AccessDenied";
     });
 // Add Google Authentication services --
 builder.Services.AddAuthentication().AddGoogle(googleOptions =>

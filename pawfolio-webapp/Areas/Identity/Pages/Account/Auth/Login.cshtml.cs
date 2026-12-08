@@ -17,23 +17,16 @@ using Microsoft.Extensions.Logging;
 using pawfolio_webapp.Models;
 using Microsoft.Identity.Client.NativeInterop;
 
-namespace pawfolio_webapp.Areas.Identity.Pages.Account
+namespace pawfolio_webapp.Areas.Identity.Pages.Account.Auth
 {
-    public class LoginModel : PageModel
+    public class LoginModel(
+        SignInManager<User> signInManager,
+        UserManager<User> userManager,
+        ILogger<LoginModel> logger) : PageModel
     {
-        private readonly SignInManager<User> _signInManager;
-        private readonly UserManager<User> _userManager;
-        private readonly ILogger<LoginModel> _logger;
-
-        public LoginModel(
-            SignInManager<User> signInManager,
-            UserManager<User> userManager,
-            ILogger<LoginModel> logger)
-        {
-            _signInManager = signInManager;
-            _userManager = userManager;
-            _logger = logger;
-        }
+        private readonly SignInManager<User> _signInManager = signInManager;
+        private readonly UserManager<User> _userManager = userManager;
+        private readonly ILogger<LoginModel> _logger = logger;
 
         /// <summary>
         ///     This API supports the ASP.NET Core Identity default UI infrastructure and is not intended to be used
@@ -103,7 +96,7 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
             // Clear the existing external cookie to ensure a clean login process
             await HttpContext.SignOutAsync(IdentityConstants.ExternalScheme);
 
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            ExternalLogins = [.. (await _signInManager.GetExternalAuthenticationSchemesAsync())];
 
             ReturnUrl = returnUrl;
         }
@@ -112,7 +105,7 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
         {
             returnUrl ??= Url.Content("~/");
 
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            ExternalLogins = [.. (await _signInManager.GetExternalAuthenticationSchemesAsync())];
 
             if (ModelState.IsValid)
             {
@@ -126,7 +119,7 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
                 }
                 if (result.RequiresTwoFactor)
                 {
-                    return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, RememberMe = Input.RememberMe });
+                    return RedirectToPage("./LoginWith2fa", new { ReturnUrl = returnUrl, Input.RememberMe });
                 }
                 if (result.IsLockedOut)
                 {

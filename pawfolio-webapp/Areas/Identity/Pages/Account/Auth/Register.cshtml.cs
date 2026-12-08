@@ -13,7 +13,7 @@ using pawfolio_webapp.Data;
 using pawfolio_webapp.Models;
 using System.Text;
 
-namespace pawfolio_webapp.Areas.Identity.Pages.Account
+namespace pawfolio_webapp.Areas.Identity.Pages.Account.Auth
 {
     public class RegisterModel : PageModel
     {
@@ -137,7 +137,7 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
         public async Task OnGetAsync(string returnUrl = null)
         {
             ReturnUrl = returnUrl;
-            ExternalLogins = (await _signInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+            ExternalLogins = [.. (await _signInManager.GetExternalAuthenticationSchemesAsync())];
         }
 
         public async Task<IActionResult> OnPostAsync(string returnUrl = null)
@@ -145,8 +145,7 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
             returnUrl ??= Url.Content("~/");
 
             ExternalLogins =
-                (await _signInManager.GetExternalAuthenticationSchemesAsync())
-                .ToList();
+                [.. (await _signInManager.GetExternalAuthenticationSchemesAsync())]; //list simplification
 
             if (!ModelState.IsValid)
             {
@@ -293,22 +292,22 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
                 var responseBody =
                     await httpResponse.Content.ReadAsStringAsync();
 
-                _logger.LogInformation(
-                    "SMTP2GO HTTP status: {StatusCode}; response: {Response}",
-                    (int)httpResponse.StatusCode,
-                    responseBody);
+                ////_logger.LogInformation(
+                //    "SMTP2GO HTTP status: {StatusCode}; response: {Response}",
+                //    (int)httpResponse.StatusCode,
+                //    responseBody);
 
-                if (!httpResponse.IsSuccessStatusCode)
-                {
-                    throw new InvalidOperationException(
-                        $"SMTP2GO rejected the request: {responseBody}");
-                }
+                //if (!httpResponse.IsSuccessStatusCode)
+                //{
+                //    throw new InvalidOperationException(
+                //        $"SMTP2GO rejected the request: {responseBody}");
+                //}
 
-                _logger.LogInformation(
-                    "User created a new account with password.");
+                //_logger.LogInformation(
+                //    "User created a new account with password.");
 
                 return RedirectToPage(
-                    "RegisterConfirmation",
+                    "/Account/Auth/RegisterConfirmation",
                     new
                     {
                         email = Input.Email,
@@ -370,7 +369,7 @@ namespace pawfolio_webapp.Areas.Identity.Pages.Account
             {
                 throw new InvalidOperationException($"Can't create an instance of '{nameof(User)}'. " +
                     $"Ensure that '{nameof(User)}' is not an abstract class and has a parameterless constructor, or alternatively " +
-                    $"override the register page in /Areas/Identity/Pages/Account/Register.cshtml");
+                    $"override the register page in /Areas/Identity/Pages/Account/Auth/Register.cshtml");
             }
         }
 

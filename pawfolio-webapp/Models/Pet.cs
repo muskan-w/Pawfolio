@@ -16,6 +16,8 @@ namespace pawfolio_webapp.Models
 
         public ICollection<VetPetRelationship> VetPetRelationships { get; set; } = new List<VetPetRelationship>();
 
+        public ICollection<PetWeightHistory> WeightHistory { get; set; } = new List<PetWeightHistory>();
+
         [Required(ErrorMessage = "Please enter the pet's name.")]
         public string Name { get; set; } 
 
@@ -32,6 +34,9 @@ namespace pawfolio_webapp.Models
         [Required(ErrorMessage = "Please enter the pet's species.")]
         public string Species { get; set; }
 
+        [Required(ErrorMessage = "Please enter if your pet is fixed or not.")]
+        public string? FixedStatus { get; set; }
+
         public byte[]? ImageData { get; set; }
 
         public string? ImageContentType { get; set; }
@@ -45,6 +50,14 @@ namespace pawfolio_webapp.Models
         public string? Medication { get; set; }
 
         public string? Vaccination { get; set; }
+        public string? Allergies { get; set; }
+        public string? PreviousIllnesses { get; set; }
+        public string? SymptomTracker { get; set; }
+
+        public string? FoodAmount { get; set; }
+        public string? FeedFrequency { get; set; }
+        public string? PrimaryVet { get; set; }
+        public string? ClinicContactNumber { get; set; }
 
         //enmums for weight unit, gender, and species
         public enum WeightUnitSelection
@@ -80,6 +93,7 @@ namespace pawfolio_webapp.Models
             Age = 0;
             Gender = string.Empty;
             Species = string.Empty;
+            FixedStatus = string.Empty;
         }
     }
 }

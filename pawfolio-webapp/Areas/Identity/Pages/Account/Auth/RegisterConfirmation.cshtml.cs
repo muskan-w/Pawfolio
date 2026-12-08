@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
-namespace pawfolio_webapp.Areas.Identity.Pages.Account;
+namespace pawfolio_webapp.Areas.Identity.Pages.Account.Auth;
 
 public class RegisterConfirmationModel : PageModel
 {
